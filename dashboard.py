@@ -7,7 +7,7 @@ import streamlit as st
 
 
 ROOT = Path(__file__).resolve().parent
-EXPORTS = ROOT / "data" / "exports" / "week3"
+EXPORTS = ROOT.parent / "data" / "exports" / "week3"
 
 st.set_page_config(page_title="FleetSense Operations", layout="wide")
 st.title("FleetSense | Dispatch Operations")
