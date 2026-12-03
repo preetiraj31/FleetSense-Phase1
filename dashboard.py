@@ -1,6 +1,4 @@
 from pathlib import Path
-from datetime import date
-
 import duckdb
 import altair as alt
 import pandas as pd
