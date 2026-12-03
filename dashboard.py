@@ -31,8 +31,8 @@ st.header(f"{desk} — {view}")
 st.caption("Historical observations: September 2025 through August 2026")
 
 
-def export_file(suffix):
-    path = EXPORTS / f"{prefix}_{suffix}.csv"
+def export_file(suffix, extension="csv"):
+    path = EXPORTS / f"{prefix}_{suffix}.{extension}"
     if not path.is_file():
         st.error(f"Missing file: {path}")
         st.stop()
@@ -48,7 +48,7 @@ def load_profile(filename, modified_time, start_date, end_date, zone_id):
                 weekday_number,
                 month_start,
                 SUM(pickups)::BIGINT AS pickups
-            FROM read_csv_auto(?)
+            FROM read_parquet(?)
             WHERE CAST(pickup_date AS DATE) BETWEEN ? AND ?
               AND (CAST(? AS INTEGER) IS NULL OR zone_id = ?)
             GROUP BY hour_of_day, weekday_number, month_start
@@ -56,7 +56,7 @@ def load_profile(filename, modified_time, start_date, end_date, zone_id):
 
 
 if view == "Seasonality":
-    path = export_file("hourly_pickups")
+    path = export_file("hourly_pickups", "parquet")
 
     # Use the small daily export to populate the filter choices.
     daily_path = EXPORTS / f"{prefix}_daily_zone_metrics.parquet"
