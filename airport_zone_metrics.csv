@@ -1,0 +1,4 @@
+zone_id,zone_name,borough,is_airport,trips,revenue_including_charges_usd,revenue_excluding_charges_usd,tolls_usd,surcharges_usd,fare_sum_usd,average_fare_usd,total_trip_minutes,average_duration_minutes,occupied_minutes_per_calendar_hour
+132,JFK Airport,Queens,True,1828345,147098656.55,131078763.13,5971002.2,10048891.22,114166244.39,62.44,76182064.0,41.67,8696.58
+138,LaGuardia Airport,Queens,True,1175544,83283624.91,64675987.61,5504420.31,13103216.99,53543310.74,45.55,37612887.97,32.0,4293.71
+1,Newark Airport,EWR,True,6373,704965.21,680738.41,17278.05,6948.75,608426.67,95.47,10665.48,1.67,1.22

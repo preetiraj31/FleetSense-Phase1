@@ -14,6 +14,7 @@ END = "2026-09-01"
 METRICS_SQL = """
 WITH eligible AS (
     SELECT
+        CAST(r.tpep_pickup_datetime AS DATE) AS pickup_date,
         z.zone_id,
         z.zone_name,
         z.borough,
@@ -62,23 +63,114 @@ FROM eligible
 GROUP BY zone_id, zone_name, borough, is_airport
 ORDER BY trips DESC, zone_id
 """
+# Reuse the eligibility and charge definitions from the existing query.
+# Split at the outer SELECT, after the eligible CTE closes.
 
+ELIGIBLE_SQL, separator, _ = METRICS_SQL.partition("\n)\nSELECT")
+if not separator:
+    raise ValueError("Could not locate the eligible CTE in METRICS_SQL.")
+
+DAILY_SQL = ELIGIBLE_SQL + """
+)
+SELECT
+    pickup_date,
+    zone_id,
+    zone_name,
+    is_airport,
+    COUNT(*) AS trips,
+    SUM(fare_amount) AS fare_sum_usd,
+    SUM(trip_minutes) AS total_trip_minutes,
+    SUM(total_amount) AS revenue_including_charges_usd,
+    SUM(total_amount - tolls - surcharges) AS revenue_excluding_charges_usd,
+    SUM(tolls) AS tolls_usd,
+    SUM(surcharges) AS surcharges_usd
+FROM eligible
+GROUP BY pickup_date, zone_id, zone_name, is_airport
+ORDER BY pickup_date, zone_id
+"""
 
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
 
+    # Reuse the eligible trips defined in METRICS_SQL.
+    eligible_sql, separator, _ = METRICS_SQL.partition("\n)\nSELECT")
+    if not separator:
+        raise ValueError(
+            "Could not locate the end of WITH eligible in METRICS_SQL. "
+            "Check that its closing ) and the outer SELECT are on separate lines."
+        )
+
+    daily_sql = eligible_sql + """
+    )
+    SELECT
+        pickup_date,
+        zone_id,
+        zone_name,
+        is_airport,
+        COUNT(*) AS trips,
+        SUM(fare_amount) AS fare_sum_usd,
+        SUM(trip_minutes) AS total_trip_minutes,
+        SUM(total_amount) AS revenue_including_charges_usd,
+        SUM(total_amount - tolls - surcharges) AS revenue_excluding_charges_usd,
+        SUM(tolls) AS tolls_usd,
+        SUM(surcharges) AS surcharges_usd
+    FROM eligible
+    GROUP BY pickup_date, zone_id, zone_name, is_airport
+    """
+
     with duckdb.connect(str(DATABASE), read_only=True) as db:
-        metrics = db.execute(METRICS_SQL, [START, END, START, END]).fetchdf()
+        annual = db.execute(
+            METRICS_SQL, [START, END, START, END]
+        ).fetchdf()
 
-    if metrics.empty:
-        raise ValueError("No eligible trips found. Check the reporting dates.")
+        if annual.empty:
+            raise ValueError("No eligible trips found for the reporting period.")
 
-    for label, flag in [("airport", True), ("city", False)]:
-        rows = metrics.loc[metrics["is_airport"] == flag].copy()
-        path = OUTPUT / f"{label}_zone_metrics.csv"
-        rows.to_csv(path, index=False)
-        print(f"{label.upper()}: {len(rows)} zones, {rows['trips'].sum():,} trips")
-        print(path)
+        # This temporary table exists only for this connection.
+        db.execute(
+            "CREATE TEMP TABLE daily_metrics AS " + daily_sql,
+            [START, END],
+        )
+
+        for label, flag in (("airport", True), ("city", False)):
+            rows = annual.loc[annual["is_airport"] == flag]
+            annual_trips = int(rows["trips"].sum())
+
+            daily_result = db.execute("""
+            SELECT COUNT(*), COALESCE(SUM(trips), 0)
+            FROM daily_metrics
+            WHERE is_airport = ?
+            """, [flag]).fetchone()
+            if daily_result is None:
+                raise ValueError(f"{label.upper()}: daily metrics query returned no result.")
+            daily_count, daily_trips = daily_result
+
+            if daily_count == 0 or int(daily_trips) != annual_trips:
+                raise ValueError(
+                    f"{label.upper()}: daily total {daily_trips} "
+                    f"does not match annual total {annual_trips}, "
+                    f"or the daily export is empty."
+                )
+
+            csv_path = OUTPUT / f"{label}_zone_metrics.csv"
+            rows.to_csv(csv_path, index=False)
+
+            parquet_path = OUTPUT / f"{label}_daily_zone_metrics.parquet"
+            sql_path = parquet_path.as_posix().replace("'", "''")
+            desk_flag = "TRUE" if flag else "FALSE"
+
+            db.execute(f"""
+                COPY (
+                    SELECT *
+                    FROM daily_metrics
+                    WHERE is_airport = {desk_flag}
+                    ORDER BY pickup_date, zone_id
+                ) TO '{sql_path}' (FORMAT PARQUET)
+            """)
+
+            print(f"{label.upper()}: {annual_trips:,} trips reconciled")
+            print(f"  Annual CSV: {csv_path}")
+            print(f"  Daily Parquet: {parquet_path} ({daily_count:,} date-zone rows)")
 
 
 if __name__ == "__main__":
