@@ -3,3 +3,4 @@ duckdb
 polars
 pandas
 pyarrow
+ruff
