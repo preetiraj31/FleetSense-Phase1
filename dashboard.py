@@ -5,7 +5,6 @@ import duckdb
 import pandas as pd
 import streamlit as st
 
-
 ROOT = Path(__file__).resolve().parent
 EXPORTS = ROOT / "data" / "exports" / "week3"
 
