@@ -2,7 +2,6 @@ from pathlib import Path
 
 import duckdb
 
-
 ROOT = Path(__file__).resolve().parents[1]
 DATABASE = ROOT / "data" / "warehouse" / "fleetsense.duckdb"
 OUTPUT = ROOT / "data" / "exports" / "week3"

@@ -3,7 +3,6 @@ from pathlib import Path
 
 import duckdb
 
-
 PROJECT = Path(__file__).resolve().parents[1]
 RAW = PROJECT / "data" / "raw"
 DATABASE = PROJECT / "data" / "warehouse" / "fleetsense.duckdb"

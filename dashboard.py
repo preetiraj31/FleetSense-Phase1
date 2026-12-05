@@ -5,7 +5,6 @@ import duckdb
 import pandas as pd
 import streamlit as st
 
-
 ROOT = Path(__file__).resolve().parent
 EXPORTS = ROOT / "data" / "exports" / "week3"
 
@@ -38,24 +37,24 @@ def export_file(suffix, extension="csv"):
     return path
 
 
-@st.cache_data
-def load_profile(filename, modified_time, start_date, end_date, zone_id):
-    with duckdb.connect() as db:
-        return db.execute("""
-            SELECT
-                hour_of_day,
-                weekday_number,
-                month_start,
-                SUM(pickups)::BIGINT AS pickups
-            FROM read_parquet(?)
-            WHERE CAST(pickup_date AS DATE) BETWEEN ? AND ?
-              AND (CAST(? AS INTEGER) IS NULL OR zone_id = ?)
-            GROUP BY hour_of_day, weekday_number, month_start
-        """, [str(filename), start_date, end_date, zone_id, zone_id]).fetchdf()
+    @st.cache_data
+    def load_profile(filename, modified_time, start_date, end_date, zone_id):
+        with duckdb.connect() as db:
+            return db.execute("""
+                SELECT
+                    hour_of_day,
+                    weekday_number,
+                    month_start,
+                    SUM(pickups)::BIGINT AS pickups
+                FROM read_csv_auto(?)
+                WHERE CAST(pickup_date AS DATE) BETWEEN ? AND ?
+                AND (CAST(? AS INTEGER) IS NULL OR zone_id = ?)
+                GROUP BY hour_of_day, weekday_number, month_start
+            """, [str(filename), start_date, end_date, zone_id, zone_id]).fetchdf()
 
 
 if view == "Seasonality":
-    path = export_file("hourly_pickups", "parquet")
+    path = export_file("hourly_pickups", "csv")
 
     # Use the small daily export to populate the filter choices.
     daily_path = EXPORTS / f"{prefix}_daily_zone_metrics.parquet"
