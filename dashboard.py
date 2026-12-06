@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
-EXPORTS = ROOT.parent / "data" / "exports" / "week3"
+EXPORTS = ROOT / "data" / "exports" / "week3"
 st.write("ROOT:", ROOT)
 st.write("EXPORTS:", EXPORTS)
 st.write("EXPORTS exists:", EXPORTS.exists())
