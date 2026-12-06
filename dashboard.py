@@ -6,7 +6,10 @@ import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
-EXPORTS = ROOT / "data" / "exports" / "week3"
+EXPORTS = ROOT.parent / "data" / "exports" / "week3"
+st.write("ROOT:", ROOT)
+st.write("EXPORTS:", EXPORTS)
+st.write("EXPORTS exists:", EXPORTS.exists())
 
 st.set_page_config(page_title="FleetSense Operations", layout="wide")
 st.title("FleetSense | Dispatch Operations")
@@ -37,20 +40,20 @@ def export_file(suffix, extension="csv"):
     return path
 
 
-    @st.cache_data
-    def load_profile(filename, modified_time, start_date, end_date, zone_id):
-        with duckdb.connect() as db:
-            return db.execute("""
-                SELECT
-                    hour_of_day,
-                    weekday_number,
-                    month_start,
-                    SUM(pickups)::BIGINT AS pickups
-                FROM read_csv_auto(?)
-                WHERE CAST(pickup_date AS DATE) BETWEEN ? AND ?
-                AND (CAST(? AS INTEGER) IS NULL OR zone_id = ?)
-                GROUP BY hour_of_day, weekday_number, month_start
-            """, [str(filename), start_date, end_date, zone_id, zone_id]).fetchdf()
+@st.cache_data
+def load_profile(filename, modified_time, start_date, end_date, zone_id):
+    with duckdb.connect() as db:
+        return db.execute("""
+            SELECT
+                hour_of_day,
+                weekday_number,
+                month_start,
+                SUM(pickups)::BIGINT AS pickups
+            FROM read_csv_auto(?)
+            WHERE CAST(pickup_date AS DATE) BETWEEN ? AND ?
+            AND (CAST(? AS INTEGER) IS NULL OR zone_id = ?)
+            GROUP BY hour_of_day, weekday_number, month_start
+        """, [str(filename), start_date, end_date, zone_id, zone_id]).fetchdf()
 
 
 if view == "Seasonality":
