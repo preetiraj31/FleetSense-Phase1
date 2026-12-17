@@ -17,3 +17,5 @@ data/warehouse/
 
 # Environment variables
 .env
+data/
+*.duckdb
