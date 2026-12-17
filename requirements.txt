@@ -4,3 +4,4 @@ polars
 pandas
 pyarrow
 ruff
+pytest
