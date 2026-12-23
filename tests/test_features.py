@@ -40,17 +40,17 @@ def test_hourly_demand(tmp_path):
 
 def test_add_lags(con):
     features.add_lags(con)
-    assert row(con, "lagged", "lag_1h", 170) == 169
-    assert row(con, "lagged", "lag_24h", 170) == 146
     assert row(con, "lagged", "lag_168h", 170) == 2
-    assert row(con, "lagged", "lag_1h", 0) is None
+    assert row(con, "lagged", "lag_336h", 170) is None
+    assert row(con, "lagged", "lag_168h", 167) is None
 
 
-def test_add_rolling_uses_only_past(con):
+def test_add_rolling_ends_168_hours_back(con):
     features.add_lags(con)
     features.add_rolling(con)
-    assert row(con, "rolled", "roll_mean_24h", 24) == 11.5
-    assert row(con, "rolled", "roll_mean_24h", 0) is None
+    assert row(con, "rolled", "roll_mean_24h", 199) == 19.5  # hours 8 to 31
+    assert row(con, "rolled", "roll_mean_168h", 199) == 15.5  # hours 0 to 31
+    assert row(con, "rolled", "roll_mean_24h", 167) is None
 
 
 def test_add_calendar_flags_holiday(con):

@@ -34,26 +34,26 @@ def hourly_demand(con, parquet, start, end):
 
 
 def add_lags(con):
+    # Forecasts go up to 168 hours ahead, so every lag is at least 168 hours.
     con.execute("""
         CREATE OR REPLACE TABLE lagged AS
         SELECT *,
-               lag(pickups, 1) OVER w AS lag_1h,
-               lag(pickups, 24) OVER w AS lag_24h,
-               lag(pickups, 168) OVER w AS lag_168h
+               lag(pickups, 168) OVER w AS lag_168h,
+               lag(pickups, 336) OVER w AS lag_336h
         FROM demand
         WINDOW w AS (PARTITION BY zone_id ORDER BY hour_ts)
     """)
 
 
 def add_rolling(con):
-    # The frame ends at the previous row, so the current hour is never used.
+    # Both windows end 168 hours before the target hour.
     con.execute("""
         CREATE OR REPLACE TABLE rolled AS
         SELECT *,
                avg(pickups) OVER (PARTITION BY zone_id ORDER BY hour_ts
-                   ROWS BETWEEN 24 PRECEDING AND 1 PRECEDING) AS roll_mean_24h,
+                   ROWS BETWEEN 191 PRECEDING AND 168 PRECEDING) AS roll_mean_24h,
                avg(pickups) OVER (PARTITION BY zone_id ORDER BY hour_ts
-                   ROWS BETWEEN 168 PRECEDING AND 1 PRECEDING) AS roll_mean_168h
+                   ROWS BETWEEN 335 PRECEDING AND 168 PRECEDING) AS roll_mean_168h
         FROM lagged
     """)
 
