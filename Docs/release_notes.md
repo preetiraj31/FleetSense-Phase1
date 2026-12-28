@@ -1,3 +1,15 @@
+# FleetSense Release Notes — v2.0.0
+
+* Seven-day hourly forecast per zone (LightGBM), 8.6% lower MAE than seasonal-naive.
+* Data-quality quarantine, leakage test, MLflow logging and rolling-origin backtest.
+* Separate airport and holiday-week evaluation.
+* FastAPI service with shift ranges (CR-2) and a top-10 zone ranking.
+* One-command rebuild: `python rebuild.py`.
+
+Known limitations are listed in `Docs/model_card.md`.
+
+---
+
 # FleetSense Release Notes — v1.0.0
 
 **Release Date:** December 2026  
