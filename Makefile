@@ -24,3 +24,6 @@ features: quality
 
 baseline:
 	python -m src.baseline
+
+airport:
+	python -m src.airport_eval
