@@ -27,3 +27,7 @@ This log tracks all major analytical decisions, metric definitions, and filters 
 * **Context:** The client wants airport forecasts separate from the city and holiday weeks reported separately.
 * **Decision:** Target is hourly pickups for zones 1 (Newark), 132 (JFK) and 138 (LaGuardia), scored per airport. Holiday weeks start 24 Nov, 22 Dec, 29 Dec 2025 and 29 Jun 2026; the 3 August folds are the normal weeks. Success means lower MAE than seasonal-naive. Reproduce with `python -m src.airport_eval`.
 * **Limits:** Data covers one year, so the model has not seen these holidays before. Early folds train on less history, and normal weeks come from August only.
+
+## Decision 006: Shift forecast interval
+80% interval from backtest errors, set separately for airports.
+Fold 3 coverage: all zones 79.0%, airports 62.7% (below target). Top-10 match: model 86.7%, seasonal-naive 86.8%.

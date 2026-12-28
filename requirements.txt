@@ -9,3 +9,6 @@ holidays
 lightgbm
 statsmodels
 mlflow
+fastapi
+uvicorn
+httpx

@@ -1,0 +1,15 @@
+{
+  "model_version": "v2.0.0",
+  "data_hash": "5d0d7ed1c761",
+  "feature_rows": 2207088,
+  "data_start": "2025-09-15 00:00:00",
+  "data_end": "2026-08-31 23:00:00",
+  "interval": "80%",
+  "coverage_fold3": {
+    "all": 0.79,
+    "airports": 0.627,
+    "other_zones": 0.792
+  },
+  "top10_match_model": 0.867,
+  "top10_match_baseline": 0.868
+}
