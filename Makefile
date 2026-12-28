@@ -1,4 +1,4 @@
-.PHONY: install lint test dashboard features
+.PHONY: install lint test dashboard quality features baseline
 
 install:
 	pip install -r requirements.txt
@@ -12,5 +12,15 @@ test:
 dashboard:
 	streamlit run dashboard.py
 
-features:
-		python -m src.features --parquet "data/warehouse/yellow_tripdata_*.parquet" --start 2025-09-01 --end 2026-09-01
+RAW ?= data/warehouse/yellow_tripdata_*.parquet
+START ?= 2025-09-01
+END ?= 2026-09-01
+
+quality:
+	python -m src.quality --source "$(RAW)" --start $(START) --end $(END)
+
+features: quality
+	python -m src.features --parquet data/clean/trips.parquet --start $(START) --end $(END)
+
+baseline:
+	python -m src.baseline
