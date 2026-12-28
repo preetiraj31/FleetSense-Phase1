@@ -19,3 +19,6 @@ data/warehouse/
 .env
 data/
 *.duckdb
+mlflow.db
+mlruns/
+logs/
