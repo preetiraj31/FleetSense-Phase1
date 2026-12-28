@@ -31,3 +31,6 @@ This log tracks all major analytical decisions, metric definitions, and filters 
 ## Decision 006: Shift forecast interval
 80% interval from backtest errors, set separately for airports.
 Fold 3 coverage: all zones 79.0%, airports 62.7% (below target). Top-10 match: model 86.7%, seasonal-naive 86.8%.
+
+## Decision 007: API latency
+p95 is 235 ms with a reused connection and 1024 ms with a new connection per request, measured from India on Render free plan. Target: 300 ms.
