@@ -21,3 +21,44 @@ FleetSense/
 ├── build_tables.py               # Python runner executing sql/build_warehouse.sql
 ├── dashboard.py                  # Streamlit operations dashboard
 └── requirements.txt              # Python dependencies
+
+---
+
+# Phase 2: forecasting and API (v2.0.0)
+
+## Rebuild everything from raw data
+```
+pip install -r requirements.txt
+python rebuild.py
+```
+Missing monthly files are downloaded to `data/raw/`. Results are written to `reports/`, `artifacts/serving/` and `mlflow.db`.
+
+## Check before release
+```
+ruff check .
+pytest
+```
+
+## Run the API locally
+```
+uvicorn api:app
+```
+Open http://127.0.0.1:8000/docs
+
+## Deployed service
+* URL: https://fleetsense-phase1-05jn.onrender.com/docs
+* Host: Render free web service, branch `main`, `PYTHON_VERSION=3.11.9`
+* Build: `pip install -r requirements.txt`
+* Start: `uvicorn api:app --host 0.0.0.0 --port $PORT`
+* Redeploy: Manual Deploy, then Deploy latest commit
+
+## Endpoints
+`/health`, `/version`, `/forecast?zone_id=132`, `/shifts?zone_id=132`, `/top-zones`
+
+## If something goes wrong
+| Problem | What to do |
+| --- | --- |
+| First request is very slow | The free server was asleep. Open `/health` and wait. |
+| "No files found" | Check that the parquet files are in `data/raw/`. |
+| 404 from the API | Check the zone ID or shift start time. |
+| Bad release on Render | Roll back to the previous deploy from the Deploys page. |

@@ -20,4 +20,4 @@ Total: about 16 hours of work.
 - Release is due 7 Jan 2027, so the interval method should stay simple.
 
 ## Status
-Estimate only. CR-2 is not implemented yet.
+Implemented after this estimate (28 Dec 2026): shift forecasts, range and API endpoints. Coverage is reported in `Docs/model_card.md`. Holiday-week coverage and dashboard changes are not done.
