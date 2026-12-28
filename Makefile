@@ -27,3 +27,9 @@ baseline:
 
 airport:
 	python -m src.airport_eval
+
+serving:
+	python -m src.serving
+
+api:
+	uvicorn api:app --reload
