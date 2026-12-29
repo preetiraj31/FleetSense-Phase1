@@ -77,8 +77,10 @@ Tests: `ruff check .` and `pytest`
 
 Details: [Model card](Docs/model_card.md) | [Runbook](Docs/runbook.md) | [Release notes](Docs/release_notes.md)
 
-## Team
-- Preeti Raj
-- Nasapu Pavan Kumar
-- Vishnu Murthy
-- Kumkumagunta Umamaheswari
+<img width="1903" height="942" alt="FleetSense_forecast_API" src="https://github.com/user-attachments/assets/5e23b17b-71ce-41a8-8c72-ceeb614ce305" />
+
+## Live Demo
+
+<img width="1778" height="920" alt="live_forecast" src="https://github.com/user-attachments/assets/866f94f2-9cd6-4be6-a7f2-bb5ee1f77128" />
+
+
